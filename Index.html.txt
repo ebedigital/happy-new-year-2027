@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2027</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(ellipse at top,#302046,#070b18 70%);
+  color:#f7d999;
+  font-family:Georgia,serif;
+  text-align:center;
+}
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+}
+.card{
+  width:min(90%,500px);
+  padding:55px 24px;
+  border:1px solid #d4af37;
+  border-radius:200px 200px 20px 20px;
+  background:#101525;
+  box-shadow:0 0 50px #d4af3720;
+}
+h1{font-size:42px;margin:10px 0}
+.year{
+  font-size:clamp(95px,22vw,130px);
+  font-weight:bold;
+  color:#f7d999;
+}
+p{font-size:18px;line-height:1.6;color:#efe6d5}
+small{color:#aaa;font-family:Arial,sans-serif}
+button{
+  padding:15px 28px;
+  background:linear-gradient(135deg,#fff0c4,#d8a654);
+  border:0;
+  border-radius:40px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#count{font-size:130px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card">
+  <section id="intro">
+    <p>A little surprise for you</p>
+    <h1>Hello,</h1>
+    <div class="year">2027</div>
+    <p>Before the next chapter begins,<br>
+    I have a special wish for you.</p>
+    <button onclick="start()">Open Your Surprise ✨</button>
+    <p>From John & Family</p>
+  </section>
+
+  <section id="countdown" hidden>
+    <p>Make a wish...</p>
+    <div id="count">10</div>
+  </section>
+
+  <section id="greeting" hidden>
+    <h1>Happy New Year</h1>
+    <div class="year">2027</div>
+    <p>May 2027 bring you more reasons to smile,
+    fewer reasons to worry, and countless
+    moments worth remembering.</p>
+
+    <p>May your home be filled with love,
+    your heart with peace, and your dreams
+    with fresh beginnings.</p>
+
+    <p>God bless you and your family!</p>
+    <h2>John & Family</h2>
+
+    <small>Designed & Developed by John</small>
+    <br><br>
+    <button onclick="start()">Celebrate Again 🎆</button>
+  </section>
+</div>
+
+<script>
+const intro=document.getElementById("intro");
+const countdown=document.getElementById("countdown");
+const greeting=document.getElementById("greeting");
+const count=document.getElementById("count");
+
+let timer, autoStart, celebrating=false;
+let particles=[];
+
+function start(){
+  clearTimeout(autoStart);
+  clearInterval(timer);
+  celebrating=false;
+  particles=[];
+  intro.hidden=true;
+  greeting.hidden=true;
+  countdown.hidden=false;
+
+  let end=Date.now()+10000;
+  count.textContent=10;
+
+  timer=setInterval(()=>{
+    let n=Math.max(0,Math.ceil((end-Date.now())/1000));
+    count.textContent=n;
+
+    if(n===0){
+      clearInterval(timer);
+      countdown.hidden=true;
+      greeting.hidden=false;
+      celebrating=true;
+      for(let i=0;i<5;i++) burst();
+    }
+  },50);
+}
+
+autoStart=setTimeout(start,1800);
+
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+function burst(){
+  const x=Math.random()*canvas.width;
+  const y=Math.random()*canvas.height*0.65;
+  const hue=Math.random()*360;
+
+  for(let i=0;i<100;i++){
+    let angle=Math.random()*Math.PI*2;
+    let speed=2+Math.random()*6;
+
+    particles.push({
+      x,y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      life:1,
+      hue
+    });
+  }
+}
+
+setInterval(()=>{
+  if(celebrating) burst();
+},550);
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  particles=particles.filter(p=>p.life>0);
+
+  particles.forEach(p=>{
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.vy+=0.04;
+    p.life-=0.012;
+
+    ctx.globalAlpha=Math.max(0,p.life);
+    ctx.strokeStyle=`hsl(${p.hue},100%,70%)`;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(p.x,p.y);
+    ctx.lineTo(p.x-p.vx*4,p.y-p.vy*4);
+    ctx.stroke();
+  });
+
+  ctx.globalAlpha=1;
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
